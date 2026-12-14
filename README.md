@@ -43,7 +43,7 @@ NETWORK_ENV=mainnet
 CHAIN_CONFIG_BASENAME=dynamic-prism
 CDK_ERIGON_IMAGE=ghcr.io/0xpolygon/cdk-erigon:v2.65.0-RC2
 CDK_ERIGON_L1_RPC_URL=<your-ethereum-mainnet-rpc-url>
-CDK_ERIGON_L2_DATASTREAMER_URL=rpc-ds.prism.gateway.fm:6903
+CDK_ERIGON_L2_DATASTREAMER_URL=mainnet-ds.lumia.org:6903
 CDK_ERIGON_ZKEVM_L2_SEQUENCER_RPC_URL=https://mainnet-rpc.lumia.org
 ```
 
@@ -126,3 +126,23 @@ Stop and remove the container (data under `data/` is kept):
 ```bash
 docker compose down
 ```
+
+## Slim image (no shell, no package manager)
+
+`ghcr.io/lumiachain/cdk-erigon-slim` is the unmodified `cdk-erigon` binary from the official image on an empty base, for operators who need an image without a shell or package manager. It is built for `linux/amd64` and `linux/arm64` from [`docker/slim/Dockerfile`](docker/slim/Dockerfile) and tagged with the cdk-erigon version it repackages:
+
+```env
+CDK_ERIGON_IMAGE=ghcr.io/lumiachain/cdk-erigon-slim:v2.65.0-RC2
+```
+
+What the image contains, and what you need if you build your own:
+
+- `cdk-erigon`, which the official Alpine-based image links against **musl**. Besides `libstdc++.so.6` it needs `libgcc_s.so.1` and the musl loader `/lib/ld-musl-<arch>.so.1`, all from the official image. The libraries of a glibc-based base image (for example `gcr.io/distroless/cc`) will not work with this binary.
+- CA certificates, for the HTTPS L1 endpoint.
+- Time zone data (optional; without it the node uses UTC).
+
+The node does not run any external programs. The image runs as UID 1000, like the official one.
+
+What it leaves out: the shell, `curl`, `jq`, and the `mdbx_*` and `integration` tools. Health checks have to come from outside the container, as in [Check that it is healthy](#4-check-that-it-is-healthy), and for database maintenance run the official image once against the same data directory.
+
+Upstream publishes and tests only the Alpine image.
