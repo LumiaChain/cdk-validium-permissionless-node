@@ -43,7 +43,7 @@ NETWORK_ENV=mainnet
 CHAIN_CONFIG_BASENAME=dynamic-prism
 CDK_ERIGON_IMAGE=ghcr.io/0xpolygon/cdk-erigon:v2.65.0-RC2
 CDK_ERIGON_L1_RPC_URL=<your-ethereum-mainnet-rpc-url>
-CDK_ERIGON_L2_DATASTREAMER_URL=rpc-ds.prism.gateway.fm:6903
+CDK_ERIGON_L2_DATASTREAMER_URL=mainnet-ds.lumia.org:6903
 CDK_ERIGON_ZKEVM_L2_SEQUENCER_RPC_URL=https://mainnet-rpc.lumia.org
 ```
 
